@@ -4,49 +4,158 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<title>CQGV'AIR — Qualité de votre environnement</title>
+<title>CQGV'AIR — Surveillance de la qualité de l'air</title>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 <style>
   :root {
-    --bg: #f1f8f4;
+    --bg: #eef5f1;
     --card: #ffffff;
-    --border: #cde3d6;
-    --text: #143624;
-    --muted: #4b705b;
-    --accent: #1b6e42;
-    --accent-soft: #e3f2e9;
+    --border: #d2e4da;
+    --text: #0f291c;
+    --muted: #4a6b5a;
+    --accent: #15663c;
+    --accent-hover: #0f4d2d;
+    --accent-soft: #e3f2ea;
+    --shadow: 0 4px 16px rgba(15, 41, 28, 0.05);
+  }
+  * {
+    box-sizing: border-box;
   }
   body {
-    font-family: system-ui, -apple-system, sans-serif;
+    font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     color: var(--text);
     background: var(--bg);
-    max-width: 1200px;
+    max-width: 1280px;
     margin: 0 auto;
-    padding: 20px;
+    padding: 24px 20px 36px;
+    line-height: 1.45;
   }
+
+  /* Bannière supérieure */
   .banniere {
-    background: linear-gradient(135deg, #e1f3e8 0%, #f7fcf9 100%);
-    border: 1px solid var(--border);
-    border-radius: 14px;
-    padding: 24px 28px;
+    background: linear-gradient(135deg, #135c36 0%, #1d7a4a 100%);
+    color: #ffffff;
+    border-radius: 16px;
+    padding: 26px 30px;
     margin-bottom: 18px;
+    box-shadow: 0 8px 24px rgba(21, 102, 60, 0.16);
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
     align-items: center;
-    gap: 16px;
+    gap: 20px;
+  }
+  .banniere-texte {
+    max-width: 680px;
+  }
+  .badge-projet {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(255, 255, 255, 0.16);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    padding: 4px 12px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+    transition: all 0.25s ease;
+  }
+  .badge-projet.alerte-badge {
+    background: rgba(220, 38, 38, 0.85);
+    border-color: #fca5a5;
+  }
+  .point-live {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #4ade80;
+    box-shadow: 0 0 8px #4ade80;
+  }
+  .badge-projet.alerte-badge .point-live {
+    background: #ffffff;
+    box-shadow: 0 0 8px #ffffff;
+    animation: clignoter 1s infinite;
+  }
+  @keyframes clignoter {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.25; }
   }
   .banniere h1 {
     margin: 0 0 6px 0;
-    font-size: 1.75rem;
-    color: var(--accent);
+    font-size: 1.85rem;
+    font-weight: 700;
+    letter-spacing: -0.02em;
   }
   .banniere p {
     margin: 0;
-    color: var(--muted);
-    font-size: 1.02rem;
-    max-width: 680px;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 0.98rem;
+  }
+  .equipe-header {
+    margin-top: 10px;
+    font-size: 0.85rem;
+    color: rgba(255, 255, 255, 0.85);
+  }
+  .equipe-header strong {
+    color: #ffffff;
+    font-weight: 600;
+  }
+
+  /* Bandeau d'alerte connexion / capteur */
+  .bandeau-alerte {
+    display: none;
+    background: #fef2f2;
+    border: 1px solid #f87171;
+    border-left: 6px solid #dc2626;
+    color: #991b1b;
+    border-radius: 12px;
+    padding: 14px 18px;
+    margin-bottom: 16px;
+    box-shadow: 0 4px 14px rgba(220, 38, 38, 0.12);
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .bandeau-alerte.visible {
+    display: flex;
+  }
+  .bandeau-alerte-texte strong {
+    display: block;
+    font-size: 0.98rem;
+    margin-bottom: 2px;
+  }
+  .bandeau-alerte-texte span {
+    font-size: 0.88rem;
+  }
+  #btn-forcer-sync {
+    background: #dc2626;
+    color: #ffffff;
+    border-color: #dc2626;
+    font-weight: 600;
+  }
+  #btn-forcer-sync:hover {
+    background: #b91c1c;
+    border-color: #b91c1c;
+  }
+
+  /* Barre de contrôles */
+  .barre-outils {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 18px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
   }
   .controles {
     display: flex;
@@ -54,120 +163,298 @@
     gap: 10px;
     align-items: center;
   }
-  select, button {
+  select, button, input[type="datetime-local"] {
     background: var(--card);
     color: var(--text);
     border: 1px solid var(--border);
     border-radius: 8px;
-    padding: 9px 14px;
-    font-size: 0.95rem;
+    padding: 8px 13px;
+    font-size: 0.9rem;
     font-weight: 500;
     cursor: pointer;
     transition: all 0.15s ease;
   }
-  select:hover, button:hover {
+  select:hover, button:hover, input[type="datetime-local"]:hover {
     border-color: var(--accent);
     background: var(--accent-soft);
   }
-  #btn-xlsx {
+  #btn-xlsx, #btn-appliquer-dates {
     background: var(--accent);
     color: #ffffff;
     border-color: var(--accent);
+    font-weight: 600;
   }
-  #btn-xlsx:hover {
-    background: #145432;
-    border-color: #145432;
+  #btn-xlsx:hover, #btn-appliquer-dates:hover {
+    background: var(--accent-hover);
+    border-color: var(--accent-hover);
   }
-  h2 {
-    margin-top: 0;
-    font-size: 1.1rem;
-    color: var(--accent);
+  .dates-perso {
+    display: none;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    background: var(--bg);
+    padding: 5px 10px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
   }
+  .dates-perso.actif {
+    display: flex;
+  }
+  .dates-perso label {
+    font-size: 0.84rem;
+    color: var(--muted);
+    font-weight: 600;
+  }
+
+  /* Barre d'état */
+  #etat {
+    color: var(--muted);
+    font-size: 0.86rem;
+    font-weight: 500;
+    margin: 0;
+  }
+  #etat.erreur {
+    color: #dc2626;
+    font-weight: 600;
+  }
+
+  /* Cartes principales */
   .carte {
     background: var(--card);
     border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 18px 22px;
-    margin-bottom: 16px;
-    box-shadow: 0 2px 8px rgba(27, 110, 66, 0.04);
+    border-radius: 14px;
+    padding: 20px 24px;
+    margin-bottom: 18px;
+    box-shadow: var(--shadow);
   }
+  h2 {
+    margin: 0 0 14px 0;
+    font-size: 1.08rem;
+    font-weight: 700;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .entete-graphe {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .entete-graphe h2 {
+    margin-bottom: 0;
+  }
+
+  /* Filtres PM */
+  .filtres-pm {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    align-items: center;
+    font-size: 0.88rem;
+    background: var(--bg);
+    padding: 7px 14px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+  }
+  .filtres-pm label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    font-weight: 600;
+    user-select: none;
+  }
+  .pastille {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+
+  /* Grille des graphiques */
   .grille-graphes {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
-    gap: 16px;
+    grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+    gap: 18px;
   }
+  .carte-pleine-largeur {
+    grid-column: 1 / -1;
+  }
+
+  /* Mesures instantanées */
   #valeurs {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(165px, 1fr));
     gap: 12px;
   }
   .valeur {
     background: var(--accent-soft);
     border: 1px solid var(--border);
     border-left: 5px solid var(--accent);
-    border-radius: 8px;
-    padding: 12px 14px;
+    border-radius: 10px;
+    padding: 13px 15px;
+    transition: transform 0.15s ease;
+  }
+  .valeur:hover {
+    transform: translateY(-2px);
   }
   .valeur.bon { border-left-color: #16a34a; background: #ecfdf3; }
   .valeur.moyen { border-left-color: #d97706; background: #fffbeb; }
   .valeur.alerte { border-left-color: #dc2626; background: #fef2f2; }
-  .valeur span { font-size: 0.85rem; color: var(--muted); font-weight: 500; }
-  .valeur b { display: block; font-size: 1.65rem; margin-top: 4px; color: var(--text); }
-  #etat {
+  .valeur.ref-atmosud { border-left-color: #7c3aed; background: #f5f3ff; }
+  .valeur.perime { opacity: 0.65; filter: grayscale(0.35); }
+  .valeur span {
+    font-size: 0.82rem;
     color: var(--muted);
-    font-size: 0.9rem;
-    margin: 0 0 16px 4px;
+    font-weight: 600;
+    display: block;
+    text-transform: uppercase;
+    letter-spacing: 0.02em;
   }
-  #etat.erreur { color: #dc2626; font-weight: 500; }
+  .valeur b {
+    display: block;
+    font-size: 1.65rem;
+    font-weight: 700;
+    margin-top: 4px;
+    color: var(--text);
+  }
+  .valeur small {
+    display: block;
+    font-size: 0.76rem;
+    color: var(--muted);
+    margin-top: 4px;
+    font-weight: 500;
+  }
+
+  .info-atmosud {
+    font-size: 0.83rem;
+    color: var(--muted);
+    margin-top: 10px;
+    font-style: italic;
+  }
+
+  /* Pied de page */
+  .pied-page {
+    margin-top: 24px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    text-align: center;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  .pied-page strong {
+    color: var(--text);
+  }
+
+  @media (max-width: 600px) {
+    .grille-graphes {
+      grid-template-columns: 1fr;
+    }
+    .banniere h1 {
+      font-size: 1.45rem;
+    }
+  }
 </style>
 </head>
 <body>
 
 <header class="banniere">
-  <div>
-    <h1>Bienvenue sur le site de l'entreprise CQGV'AIR</h1>
-    <p>Découvrez la qualité de votre environnement en temps réel grâce à nos capteurs connectés (particules fines, CO₂, température et humidité).</p>
+  <div class="banniere-texte">
+    <div id="badge-statut" class="badge-projet">
+      <span class="point-live"></span>
+      <span id="badge-texte">Station connectée • IUT Aix-Marseille</span>
+    </div>
+    <h1>CQGV'AIR — Qualité de l'Air</h1>
+    <p>Plateforme de suivi environnemental en temps réel et de comparaison métrologique (particules fines PM1/PM2.5/PM10, CO₂, température et humidité).</p>
+    <div class="equipe-header">
+      Réalisé par <strong>Clément Gambut</strong>, <strong>Giulia Armien</strong>, <strong>Quentin Carboni</strong> et <strong>Victor Vasseur</strong>
+    </div>
   </div>
+</header>
+
+<div id="bandeau-alerte" class="bandeau-alerte" role="alert">
+  <div class="bandeau-alerte-texte">
+    <strong id="alerte-titre">Perte de connexion détectée</strong>
+    <span id="alerte-detail">Aucune nouvelle donnée reçue.</span>
+  </div>
+  <button id="btn-forcer-sync">Réessayer maintenant</button>
+</div>
+
+<div class="barre-outils">
   <div class="controles">
     <select id="periode">
-      <option value="-24h" selected>24 heures</option>
-      <option value="-48h">48 heures</option>
-      <option value="-72h">72 heures</option>
+      <option value="-24h" selected>Dernières 24 heures</option>
+      <option value="-48h">Dernières 48 heures</option>
+      <option value="-72h">Dernières 72 heures</option>
       <option value="-4d">4 jours</option>
       <option value="-5d">5 jours</option>
       <option value="-6d">6 jours</option>
       <option value="-7d">7 jours</option>
+      <option value="custom">Période précise (Date / Heure)…</option>
     </select>
+
+    <div id="zone-dates-perso" class="dates-perso">
+      <label for="date-debut">Du</label>
+      <input type="datetime-local" id="date-debut">
+      <label for="date-fin">Au</label>
+      <input type="datetime-local" id="date-fin">
+      <button id="btn-appliquer-dates">Afficher</button>
+    </div>
+
     <button id="btn-xlsx">Exporter Excel (.xlsx)</button>
     <button id="btn-csv">Exporter CSV</button>
   </div>
-</header>
-
-<p id="etat">Chargement des capteurs CQGV'AIR…</p>
+  <p id="etat">Chargement des capteurs CQGV'AIR…</p>
+</div>
 
 <div class="carte">
-  <h2>Mesures instantanées de votre environnement</h2>
+  <h2>Mesures instantanées et comparaison station de référence</h2>
   <div id="valeurs"></div>
 </div>
 
 <div class="grille-graphes">
-  <div class="carte">
-    <h2>Particules fines (µg/m³)</h2>
-    <canvas id="graphe-pm"></canvas>
+  <div class="carte carte-pleine-largeur">
+    <div class="entete-graphe">
+      <h2>Particules fines (µg/m³) — Échelle 0 à 100</h2>
+      <div class="filtres-pm">
+        <label><input type="checkbox" class="cb-pm" value="pm1" checked><span class="pastille" style="background:#0284c7"></span>PM1</label>
+        <label><input type="checkbox" class="cb-pm" value="pm25" checked><span class="pastille" style="background:#d97706"></span>PM2.5</label>
+        <label><input type="checkbox" class="cb-pm" value="pm10" checked><span class="pastille" style="background:#e11d48"></span>PM10</label>
+        <label style="border-left: 1px solid var(--border); padding-left: 12px;">
+          <input type="checkbox" id="cb-atmosud" checked> Réf. AtmoSud (Parc Longchamp)
+        </label>
+      </div>
+    </div>
+    <canvas id="graphe-pm" height="95"></canvas>
+    <div id="info-atmosud" class="info-atmosud"></div>
   </div>
+
   <div class="carte" id="carte-co2">
-    <h2>Dioxyde de carbone — CO₂ (ppm) — Échelle 0 à 6000</h2>
+    <h2>Dioxyde de carbone — CO₂ (ppm) — Échelle 0 à 5000</h2>
     <canvas id="graphe-co2"></canvas>
   </div>
+
   <div class="carte">
     <h2>Température (°C) et humidité (%)</h2>
     <canvas id="graphe-meteo"></canvas>
   </div>
 </div>
 
+<footer class="pied-page">
+  Projet <strong>CQGV'AIR</strong> — Conception et développement réalisés par <strong>Clément Gambut</strong>, <strong>Giulia Armien</strong>, <strong>Quentin Carboni</strong> et <strong>Victor Vasseur</strong>.
+</footer>
+
 <script>
 const CLE = "9ab92ba5d9b0e5435e94d50c258b5c6a";
 const DEVICE_ID = "5C:01:3B:F1:53:9C";
+const STATION_ATMOSUD = "FR03043"; // Marseille_Longchamp
+const DELAI_MAX_CAPTEUR_SEC = 180; // Alerte si aucune nouvelle mesure reçue depuis 3 minutes
+const TIMEOUT_SERVEUR_MS = 25000;  // 25 secondes max pour laisser le temps au serveur de répondre
 
 const CHAMPS = {
   pm1: ["PM1", "µg/m³", "#0284c7"],
@@ -180,7 +467,72 @@ const CHAMPS = {
 
 const graphes = {};
 let derniersPoints = [];
+let donneesAtmoSud = {
+  pm25: [],
+  pm10: [],
+  pm25PointsUniques: [],
+  pm10PointsUniques: [],
+  dernierPm25: null,
+  dernierPm10: null
+};
 let enCours = false;
+let donneesPerimees = false;
+let echecsConsecutifs = 0; // Évite les fausses alertes sur une micro-coupure isolée
+
+function definirAlerteConnexion(actif, titre = "", detail = "", badgeLabel = "Station connectée • IUT Aix-Marseille") {
+  const bandeau = document.getElementById("bandeau-alerte");
+  const badge = document.getElementById("badge-statut");
+  const badgeTexte = document.getElementById("badge-texte");
+
+  if (actif) {
+    document.getElementById("alerte-titre").textContent = titre;
+    document.getElementById("alerte-detail").textContent = detail;
+    bandeau.classList.add("visible");
+    badge.classList.add("alerte-badge");
+    badgeTexte.textContent = badgeLabel;
+    donneesPerimees = true;
+  } else {
+    bandeau.classList.remove("visible");
+    badge.classList.remove("alerte-badge");
+    badgeTexte.textContent = badgeLabel;
+    donneesPerimees = false;
+  }
+}
+
+function formaterDuree(secondes) {
+  if (secondes < 60) return `${Math.round(secondes)} s`;
+  const min = Math.floor(secondes / 60);
+  if (min < 60) return `${min} min`;
+  const h = Math.floor(min / 60);
+  const resteMin = min % 60;
+  return `${h} h ${resteMin} min`;
+}
+
+// Détection immédiate de coupure Wi-Fi sur le navigateur local
+window.addEventListener("offline", () => {
+  definirAlerteConnexion(
+    true,
+    "Coupure Wi-Fi / Internet sur votre appareil",
+    "Votre ordinateur ou téléphone n'est plus connecté au réseau. Les données affichées sont figées.",
+    "Hors ligne • Pas d'accès réseau"
+  );
+});
+
+window.addEventListener("online", () => {
+  echecsConsecutifs = 0;
+  rafraichir();
+});
+
+function initDatesPerso() {
+  const maintenant = new Date();
+  const ilYa1h = new Date(maintenant.getTime() - 60 * 60 * 1000);
+  const toLocalISO = d => {
+    const offset = d.getTimezoneOffset() * 60000;
+    return new Date(d - offset).toISOString().slice(0, 16);
+  };
+  document.getElementById("date-debut").value = toLocalISO(ilYa1h);
+  document.getElementById("date-fin").value = toLocalISO(maintenant);
+}
 
 function niveauAlerte(champ, val) {
   if (champ === "co2") return val < 800 ? "bon" : (val < 1200 ? "moyen" : "alerte");
@@ -189,30 +541,185 @@ function niveauAlerte(champ, val) {
   return "";
 }
 
-async function chargerMesures(periode) {
+async function chargerMesures() {
+  if (!navigator.onLine) {
+    throw new Error("Coupure réseau sur votre appareil (hors ligne).");
+  }
+
+  const periode = document.getElementById("periode").value;
   const params = new URLSearchParams({
     key: CLE,
-    start: periode,
     _t: Date.now()
   });
   if (DEVICE_ID) params.set("device_id", DEVICE_ID);
 
-  const reponse = await fetch("https://api.aircarto.fr/iut-amu/data?" + params, {
-    cache: "no-store"
-  });
+  let dateDebutMs = null;
+  let dateFinMs = null;
+
+  if (periode === "custom") {
+    const valDebut = document.getElementById("date-debut").value;
+    const valFin = document.getElementById("date-fin").value;
+    if (!valDebut || !valFin) throw new Error("Veuillez sélectionner une date de début et de fin.");
+    dateDebutMs = new Date(valDebut).getTime();
+    dateFinMs = new Date(valFin).getTime();
+    if (dateDebutMs >= dateFinMs) throw new Error("La date de début doit être antérieure à la date de fin.");
+
+    const diffHeures = Math.ceil((Date.now() - dateDebutMs) / (1000 * 3600)) + 1;
+    params.set("start", `-${diffHeures}h`);
+  } else {
+    params.set("start", periode);
+  }
+
+  const controleur = new AbortController();
+  const minuteurTimeout = setTimeout(() => controleur.abort(), TIMEOUT_SERVEUR_MS);
+
+  let reponse;
+  try {
+    reponse = await fetch("https://api.aircarto.fr/iut-amu/data?" + params, {
+      cache: "no-store",
+      signal: controleur.signal
+    });
+  } catch (err) {
+    if (err.name === "AbortError") {
+      throw new Error("Le serveur AirCarto met trop de temps à répondre (timeout > 25s).");
+    }
+    throw new Error("Impossible de joindre le serveur AirCarto (coupure réseau ou serveur arrêté).");
+  } finally {
+    clearTimeout(minuteurTimeout);
+  }
+
+  if (!reponse.ok) {
+    throw new Error(`Le serveur a renvoyé une erreur HTTP ${reponse.status}.`);
+  }
+
   const json = await reponse.json();
   if (!json.ok) throw new Error(json.message);
-  return json.points;
+
+  let points = json.points;
+  if (periode === "custom") {
+    points = points.filter(p => {
+      const t = new Date(p.time).getTime();
+      return t >= dateDebutMs && t <= dateFinMs;
+    });
+  }
+  return points;
 }
 
-// yMax optionnel fixe le plafond de l'axe vertical (ex: 6000 ppm pour le CO2)
+async function chargerAtmoSud(pointsCapteur) {
+  const infoEl = document.getElementById("info-atmosud");
+  if (!document.getElementById("cb-atmosud").checked || pointsCapteur.length === 0) {
+    donneesAtmoSud = {
+      pm25: [], pm10: [],
+      pm25PointsUniques: [], pm10PointsUniques: [],
+      dernierPm25: null, dernierPm10: null
+    };
+    infoEl.textContent = "";
+    return;
+  }
+
+  const debutISO = new Date(new Date(pointsCapteur[0].time).getTime() - 3600000).toISOString();
+  const finISO = new Date(new Date(pointsCapteur[pointsCapteur.length - 1].time).getTime() + 3600000).toISOString();
+
+  const requeteAtmoSud = async (temporalite) => {
+    const url = `https://api.atmosud.org/observations/stations/mesures?id_station=${STATION_ATMOSUD}&polluant_id=24,39&date_debut=${encodeURIComponent(debutISO)}&date_fin=${encodeURIComponent(finISO)}&temporalite=${temporalite}&format=json&limit=2000`;
+    const resp = await fetch(url);
+    if (!resp.ok) return [];
+    const data = await resp.json();
+    if (Array.isArray(data)) return data;
+    if (Array.isArray(data.mesures)) return data.mesures;
+    if (Array.isArray(data.results)) return data.results;
+    if (Array.isArray(data.features)) return data.features.map(f => f.properties || f);
+    return [];
+  };
+
+  try {
+    let mesures = await requeteAtmoSud("quart-horaire");
+    let pasUtilise = "quart-horaire (15 min)";
+    if (mesures.length === 0) {
+      mesures = await requeteAtmoSud("horaire");
+      pasUtilise = "horaire";
+    }
+
+    const refPm25 = [];
+    const refPm10 = [];
+
+    mesures.forEach(m => {
+      const t = new Date(m.date_debut).getTime();
+      const val = parseFloat(m.valeur);
+      const idPolluant = String(m.polluant_id || "");
+      const labelPolluant = String(m.label_polluant || "").toLowerCase();
+
+      if (!isNaN(t) && !isNaN(val)) {
+        if (idPolluant === "39" || labelPolluant.includes("2.5") || labelPolluant.includes("2,5")) {
+          refPm25.push({ t, val });
+        }
+        if (idPolluant === "24" || labelPolluant.includes("pm10")) {
+          refPm10.push({ t, val });
+        }
+      }
+    });
+
+    refPm25.sort((a, b) => a.t - b.t);
+    refPm10.sort((a, b) => a.t - b.t);
+
+    const alignerComplet = (listeRef) => pointsCapteur.map(p => {
+      const tCapteur = new Date(p.time).getTime();
+      let meilleur = null;
+      let diffMin = 15 * 60 * 1000;
+      for (const r of listeRef) {
+        const diff = Math.abs(r.t - tCapteur);
+        if (diff < diffMin) {
+          diffMin = diff;
+          meilleur = r.val;
+        }
+      }
+      return meilleur;
+    });
+
+    const alignerLisse = (listeRef) => {
+      const resultat = new Array(pointsCapteur.length).fill(null);
+      listeRef.forEach(r => {
+        let indexPlusProche = -1;
+        let diffMin = 15 * 60 * 1000;
+        pointsCapteur.forEach((p, idx) => {
+          const diff = Math.abs(new Date(p.time).getTime() - r.t);
+          if (diff < diffMin) {
+            diffMin = diff;
+            indexPlusProche = idx;
+          }
+        });
+        if (indexPlusProche !== -1) {
+          resultat[indexPlusProche] = r.val;
+        }
+      });
+      return resultat;
+    };
+
+    donneesAtmoSud = {
+      pm25: alignerComplet(refPm25),
+      pm10: alignerComplet(refPm10),
+      pm25PointsUniques: alignerLisse(refPm25),
+      pm10PointsUniques: alignerLisse(refPm10),
+      dernierPm25: refPm25.length ? refPm25[refPm25.length - 1] : null,
+      dernierPm10: refPm10.length ? refPm10[refPm10.length - 1] : null
+    };
+
+    const nbPoints = refPm10.length + refPm25.length;
+    infoEl.textContent = nbPoints > 0
+      ? `Station AtmoSud Marseille_Longchamp (${STATION_ATMOSUD}) : courbes lissées en vert (PM2.5) et violet (PM10) — pas ${pasUtilise}.`
+      : `Aucune mesure PM publiée par AtmoSud sur ce créneau exact.`;
+  } catch (e) {
+    console.error("Erreur AtmoSud :", e);
+  }
+}
+
 function dessiner(idCanvas, points, champs, yMax = null) {
   const periode = document.getElementById("periode").value;
-  const estMultiJours = periode !== "-24h";
+  const estCourt = periode === "-24h" || (periode === "custom" && (new Date(points[points.length - 1].time) - new Date(points[0].time)) <= 86400000);
 
-  const formatDate = estMultiJours
-    ? { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }
-    : { hour: "2-digit", minute: "2-digit", second: "2-digit" };
+  const formatDate = estCourt
+    ? { hour: "2-digit", minute: "2-digit", second: "2-digit" }
+    : { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" };
 
   const etiquettes = points.map(p => new Date(p.time).toLocaleString("fr-FR", formatDate));
 
@@ -223,67 +730,133 @@ function dessiner(idCanvas, points, champs, yMax = null) {
       data: points.map(p => p[c] ?? null),
       borderColor: CHAMPS[c][2],
       backgroundColor: CHAMPS[c][2] + "22",
-      fill: champs.length === 1,
+      fill: champs.length === 1 && !document.getElementById("cb-atmosud").checked,
       tension: 0.25,
-      pointRadius: 0,
-      borderWidth: 2,
+      pointRadius: points.length < 40 ? 3 : 0,
+      borderWidth: 1.8,
     }));
 
-  if (graphes[idCanvas] && graphes[idCanvas].data.datasets.length === courbes.length) {
-    graphes[idCanvas].data.labels = etiquettes;
-    courbes.forEach((courbe, index) => {
-      graphes[idCanvas].data.datasets[index].data = courbe.data;
-    });
-    graphes[idCanvas].update("none");
-  } else {
-    if (graphes[idCanvas]) graphes[idCanvas].destroy();
-
-    const echelleY = {
-      ticks: { color: "#4b705b" },
-      grid: { color: "#cde3d666" },
-      min: 0
-    };
-    if (yMax !== null) echelleY.max = yMax;
-
-    graphes[idCanvas] = new Chart(document.getElementById(idCanvas), {
-      type: "line",
-      data: { labels: etiquettes, datasets: courbes },
-      options: {
-        interaction: { mode: "index", intersect: false },
-        plugins: { legend: { labels: { color: "#143624" } } },
-        scales: {
-          x: { ticks: { color: "#4b705b", maxTicksLimit: 8 }, grid: { color: "#cde3d666" } },
-          y: echelleY
-        }
-      },
-    });
+  if (idCanvas === "graphe-pm" && document.getElementById("cb-atmosud").checked) {
+    if (champs.includes("pm25") && donneesAtmoSud.pm25PointsUniques.some(v => v !== null)) {
+      courbes.push({
+        label: "PM2.5 Longchamp (AtmoSud)",
+        data: donneesAtmoSud.pm25PointsUniques,
+        borderColor: "#059669",
+        backgroundColor: "#059669",
+        spanGaps: true,
+        fill: false,
+        tension: 0.2,
+        pointRadius: points.length < 120 ? 3.5 : 1.5,
+        borderWidth: 3,
+      });
+    }
+    if (champs.includes("pm10") && donneesAtmoSud.pm10PointsUniques.some(v => v !== null)) {
+      courbes.push({
+        label: "PM10 Longchamp (AtmoSud)",
+        data: donneesAtmoSud.pm10PointsUniques,
+        borderColor: "#7c3aed",
+        backgroundColor: "#7c3aed",
+        spanGaps: true,
+        fill: false,
+        tension: 0.2,
+        pointRadius: points.length < 120 ? 3.5 : 1.5,
+        borderWidth: 3,
+      });
+    }
   }
+
+  if (graphes[idCanvas]) graphes[idCanvas].destroy();
+
+  const echelleY = {
+    ticks: { color: "#4a6b5a" },
+    grid: { color: "#d2e4da66" },
+    min: 0
+  };
+  if (yMax !== null) echelleY.max = yMax;
+
+  graphes[idCanvas] = new Chart(document.getElementById(idCanvas), {
+    type: "line",
+    data: { labels: etiquettes, datasets: courbes },
+    options: {
+      animation: false,
+      interaction: { mode: "index", intersect: false },
+      plugins: { legend: { labels: { color: "#0f291c", font: { weight: "600" } } } },
+      scales: {
+        x: { ticks: { color: "#4a6b5a", maxTicksLimit: 10 }, grid: { color: "#d2e4da66" } },
+        y: echelleY
+      }
+    },
+  });
+
   return courbes.length;
+}
+
+function getChampsPmSelectionnes() {
+  return Array.from(document.querySelectorAll(".cb-pm:checked")).map(cb => cb.value);
+}
+
+function majGraphePm() {
+  if (!derniersPoints.length) return;
+  dessiner("graphe-pm", derniersPoints, getChampsPmSelectionnes(), 100);
 }
 
 function afficherDerniere(points) {
   const derniere = points[points.length - 1];
-  const html = Object.keys(CHAMPS)
+  const cartes = [];
+  const classePerime = donneesPerimees ? "perime" : "";
+
+  Object.keys(CHAMPS)
     .filter(c => derniere[c] !== undefined)
-    .map(c => {
+    .forEach(c => {
       const [nom, unite] = CHAMPS[c];
       const valeur = derniere[c].toFixed(c === "co2" ? 0 : 1);
       const classe = niveauAlerte(c, derniere[c]);
-      return `<div class="valeur ${classe}"><span>${nom}</span><b>${valeur} ${unite}</b></div>`;
+      cartes.push(`<div class="valeur ${classe} ${classePerime}"><span>${nom} (Capteur)</span><b>${valeur} ${unite}</b></div>`);
+
+      if (c === "pm25" && document.getElementById("cb-atmosud").checked && donneesAtmoSud.dernierPm25) {
+        const ref = donneesAtmoSud.dernierPm25;
+        const heureRef = new Date(ref.t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+        const ecart = (derniere.pm25 - ref.val);
+        const signe = ecart >= 0 ? "+" : "";
+        cartes.push(`
+          <div class="valeur ref-atmosud" style="border-left-color: #059669; background: #ecfdf5;">
+            <span>PM2.5 Longchamp</span>
+            <b>${ref.val.toFixed(1)} µg/m³</b>
+            <small>Relevé ${heureRef} (Écart : ${signe}${ecart.toFixed(1)})</small>
+          </div>
+        `);
+      }
+
+      if (c === "pm10" && document.getElementById("cb-atmosud").checked && donneesAtmoSud.dernierPm10) {
+        const ref = donneesAtmoSud.dernierPm10;
+        const heureRef = new Date(ref.t).toLocaleTimeString("fr-FR", { hour: "2-digit", minute: "2-digit" });
+        const ecart = (derniere.pm10 - ref.val);
+        const signe = ecart >= 0 ? "+" : "";
+        cartes.push(`
+          <div class="valeur ref-atmosud" style="border-left-color: #7c3aed; background: #f5f3ff;">
+            <span>PM10 Longchamp</span>
+            <b>${ref.val.toFixed(1)} µg/m³</b>
+            <small>Relevé ${heureRef} (Écart : ${signe}${ecart.toFixed(1)})</small>
+          </div>
+        `);
+      }
     });
-  document.getElementById("valeurs").innerHTML = html.join("");
+
+  document.getElementById("valeurs").innerHTML = cartes.join("");
 }
 
-// Export au format Excel natif (.xlsx) via SheetJS
+// Export Excel (.xlsx)
 document.getElementById("btn-xlsx").addEventListener("click", () => {
   if (!derniersPoints.length) return;
 
-  const donneesFormatees = derniersPoints.map(p => ({
+  const donneesFormatees = derniersPoints.map((p, idx) => ({
     "Date et heure": new Date(p.time).toLocaleString("fr-FR"),
     "Horodatage ISO": p.time,
     "PM1 (µg/m³)": p.pm1 ?? "",
     "PM2.5 (µg/m³)": p.pm25 ?? "",
     "PM10 (µg/m³)": p.pm10 ?? "",
+    "AtmoSud PM2.5 (µg/m³)": donneesAtmoSud.pm25[idx] ?? "",
+    "AtmoSud PM10 (µg/m³)": donneesAtmoSud.pm10[idx] ?? "",
     "Température (°C)": p.temp ?? "",
     "Humidité (%)": p.hum ?? "",
     "CO2 (ppm)": p.co2 ?? ""
@@ -291,14 +864,8 @@ document.getElementById("btn-xlsx").addEventListener("click", () => {
 
   const feuille = XLSX.utils.json_to_sheet(donneesFormatees);
   feuille["!cols"] = [
-    { wch: 22 },
-    { wch: 26 },
-    { wch: 14 },
-    { wch: 16 },
-    { wch: 15 },
-    { wch: 18 },
-    { wch: 15 },
-    { wch: 13 }
+    { wch: 22 }, { wch: 26 }, { wch: 14 }, { wch: 16 }, { wch: 15 },
+    { wch: 22 }, { wch: 22 }, { wch: 18 }, { wch: 15 }, { wch: 13 }
   ];
 
   const classeur = XLSX.utils.book_new();
@@ -309,7 +876,7 @@ document.getElementById("btn-xlsx").addEventListener("click", () => {
   XLSX.writeFile(classeur, `CQGV_AIR_${periode}_${dateFichier}.xlsx`);
 });
 
-// Export au format CSV conservé
+// Export CSV
 document.getElementById("btn-csv").addEventListener("click", () => {
   if (!derniersPoints.length) return;
   const colonnes = ["time", "pm1", "pm25", "pm10", "temp", "hum", "co2"];
@@ -325,7 +892,7 @@ document.getElementById("btn-csv").addEventListener("click", () => {
   lien.click();
 });
 
-async function rafraichir() {
+async function rafraichir(forcerAlerteImmediate = false) {
   if (enCours) return;
   enCours = true;
 
@@ -333,34 +900,111 @@ async function rafraichir() {
   const periode = document.getElementById("periode").value;
 
   try {
-    const points = await chargerMesures(periode);
+    const points = await chargerMesures();
+    echecsConsecutifs = 0; // Réinitialise le compteur dès qu'une réponse valide arrive
     derniersPoints = points;
+
     if (points.length === 0) {
       etat.textContent = "Aucune mesure sur cette période.";
+      if (periode !== "custom") {
+        definirAlerteConnexion(
+          true,
+          "Aucune donnée reçue sur la période",
+          "Le serveur répond mais aucun point de mesure n'est enregistré pour ce capteur.",
+          "Capteur inactif • Aucune donnée"
+        );
+      }
       return;
     }
+
+    // Vérification de la fraîcheur de la dernière mesure (en mode temps réel)
+    const dernierTimestamp = new Date(points[points.length - 1].time).getTime();
+    const ageSecondes = (Date.now() - dernierTimestamp) / 1000;
+
+    if (periode !== "custom" && ageSecondes > DELAI_MAX_CAPTEUR_SEC) {
+      const dateDerniere = new Date(dernierTimestamp).toLocaleString("fr-FR");
+      definirAlerteConnexion(
+        true,
+        `Coupure côté capteur ESP32 (plus de données depuis ${formaterDuree(ageSecondes)})`,
+        `Dernière transmission reçue le ${dateDerniere}. Vérifiez l'alimentation ou la connexion Wi-Fi du boîtier CQGV'AIR.`,
+        `Capteur muet (${formaterDuree(ageSecondes)})`
+      );
+    } else {
+      definirAlerteConnexion(false);
+    }
+
+    await chargerAtmoSud(points);
+
     afficherDerniere(points);
-    dessiner("graphe-pm", points, ["pm1", "pm25", "pm10"]);
+    majGraphePm();
     dessiner("graphe-meteo", points, ["temp", "hum"]);
-    // Plafonne l'ordonnée du graphe CO2 à 6000 ppm
-    const avecCo2 = dessiner("graphe-co2", points, ["co2"], 6000);
+    const avecCo2 = dessiner("graphe-co2", points, ["co2"], 5000);
     document.getElementById("carte-co2").hidden = (avecCo2 === 0);
 
-    const dateMesure = new Date(points[points.length - 1].time).toLocaleString("fr-FR");
+    const dateMesure = new Date(dernierTimestamp).toLocaleString("fr-FR");
     const heureSync = new Date().toLocaleTimeString("fr-FR");
     etat.className = "";
-    etat.textContent = `${points.length} mesures brutes • Dernier relevé : ${dateMesure} • Actualisé à ${heureSync}`;
+    etat.textContent = `${points.length} mesures • Dernier relevé : ${dateMesure} • Actualisé à ${heureSync}`;
   } catch (erreur) {
-    etat.className = "erreur";
-    etat.textContent = "Erreur : " + erreur.message;
+    echecsConsecutifs++;
+    const estHorsLigne = !navigator.onLine;
+
+    // On affiche l'alerte uniquement si Wi-Fi coupé localement ou après 2 échecs consécutifs
+    if (estHorsLigne || forcerAlerteImmediate || echecsConsecutifs >= 2) {
+      etat.className = "erreur";
+      etat.textContent = "Erreur : " + erreur.message;
+
+      definirAlerteConnexion(
+        true,
+        estHorsLigne ? "Coupure Wi-Fi sur votre appareil" : "Serveur AirCarto injoignable",
+        erreur.message,
+        estHorsLigne ? "Hors ligne • Wi-Fi coupé" : "Erreur serveur • Hors ligne"
+      );
+
+      if (derniersPoints.length > 0) {
+        afficherDerniere(derniersPoints);
+      }
+    } else {
+      // Premier ralentissement isolé : on garde les données nettes sans faire clignoter l'alerte
+      etat.className = "";
+      etat.textContent = `Ralentissement serveur AirCarto, nouvelle tentative en cours…`;
+    }
   } finally {
     enCours = false;
   }
 }
 
-document.getElementById("periode").addEventListener("change", rafraichir);
+document.getElementById("periode").addEventListener("change", (e) => {
+  const zonePerso = document.getElementById("zone-dates-perso");
+  if (e.target.value === "custom") {
+    zonePerso.classList.add("actif");
+  } else {
+    zonePerso.classList.remove("actif");
+    rafraichir();
+  }
+});
+
+document.getElementById("btn-appliquer-dates").addEventListener("click", () => rafraichir(true));
+document.getElementById("btn-forcer-sync").addEventListener("click", () => rafraichir(true));
+
+document.querySelectorAll(".cb-pm").forEach(cb => {
+  cb.addEventListener("change", majGraphePm);
+});
+
+document.getElementById("cb-atmosud").addEventListener("change", async () => {
+  if (!derniersPoints.length) return;
+  await chargerAtmoSud(derniersPoints);
+  afficherDerniere(derniersPoints);
+  majGraphePm();
+});
+
+initDatesPerso();
 rafraichir();
-setInterval(rafraichir, 15 * 1000);
+setInterval(() => {
+  if (document.getElementById("periode").value !== "custom") {
+    rafraichir();
+  }
+}, 20 * 1000);
 </script>
 </body>
 </html>
